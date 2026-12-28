@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SOLO LEVELING SYSTEM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            mono: ['Share Tech Mono', 'monospace'],
+          },
+          colors: {
+            sysBg: '#070b14',
+            sysPanel: '#0d1526',
+            sysPanelLight: '#111c33',
+            sysCyan: '#00d4ff',
+            sysRed: '#ff2a4b',
+            sysGreen: '#00ff9d',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #00d4ff;
+      --accent-glow: rgba(0, 212, 255, 0.35);
+      --accent-dim: rgba(0, 212, 255, 0.12);
+      --accent-border: rgba(0, 212, 255, 0.45);
+    }
+
+    body.penalty-mode {
+      --accent: #ff2a4b;
+      --accent-glow: rgba(255, 42, 75, 0.45);
+      --accent-dim: rgba(255, 42, 75, 0.15);
+      --accent-border: rgba(255, 42, 75, 0.65);
+    }
+
+    body {
+      background-color: #070b14;
+      color: #e6f1ff;
+      font-family: 'Rajdhani', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Subtle futuristic grid backdrop */
+    .bg-sys-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    body.penalty-mode .bg-sys-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 75, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 75, 0.06) 1px, transparent 1px);
+    }
+
+    .sys-panel {
+      background: rgba(13, 21, 38, 0.92);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 0 18px var(--accent-glow), inset 0 0 12px var(--accent-dim);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .sys-panel-subtle {
+      background: rgba(10, 16, 29, 0.9);
+      border: 1px solid rgba(127, 161, 195, 0.22);
+      transition: all 0.2s ease;
+    }
+
+    .sys-accent-text {
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .sys-accent-bg {
+      background-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .sys-accent-border {
+      border-color: var(--accent);
+    }
+
+    .sys-btn {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: all 0.18s ease;
+    }
+
+    .sys-btn:active {
+      transform: scale(0.97);
+    }
+
+    .sys-btn-solid {
+      background: var(--accent);
+      color: #070b14;
+      font-weight: 700;
+      box-shadow: 0 0 16px var(--accent-glow);
+      transition: all 0.18s ease;
+    }
+
+    .sys-btn-solid:active {
+      transform: scale(0.97);
+    }
+
+    /* Corner bracket accents for System look */
+    .corner-frame {
+      position: relative;
+    }
+    .corner-frame::before,
+    .corner-frame::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      pointer-events: none;
+    }
+    .corner-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+      border-top-left-radius: 10px;
+    }
+    .corner-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      border-bottom-right-radius: 10px;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 12px var(--accent-glow); }
+      50% { box-shadow: 0 0 24px var(--accent-glow); }
+    }
+    .animate-sys-pulse {
+      animation: pulseBorder 2.4s infinite ease-in-out;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-sys-grid min-h-screen flex justify-center">
+  <!-- Mobile-First App Container -->
+  <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative pb-24">
+
+    <!-- Top Fixed System Bar -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2 bg-[#070b14]/90 backdrop-blur-md border-b border-white/10">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full sys-accent-bg animate-pulse"></span>
+          <h1 class="font-orbitron text-sm font-bold tracking-[0.18em] sys-accent-text">
+            SOLO LEVELING
+          </h1>
+        </div>
+        <div class="font-mono text-xs text-slate-300 flex items-center gap-2">
+          <span class="text-slate-400">RESET</span>
+          <span id="header-countdown" class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-amber-300 font-bold">00:00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Penalty Zone Global Alert Banner (visible when active) -->
+    <div id="penalty-banner" class="hidden mx-4 mt-3 p-3.5 rounded-xl bg-[#1f0a10] border border-[#ff2a4b] shadow-[0_0_20px_rgba(255,42,75,0.45)]">
+      <div class="flex items-start gap-3">
+        <div class="text-[#ff2a4b] mt-0.5">
+          <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <p class="font-orbitron text-xs font-bold tracking-widest text-[#ff2a4b]">[ PENALTY ZONE ACTIVE ]</p>
+          <p class="text-xs text-rose-200 mt-1 leading-snug">
+            Incomplete Daily Quest detected. Clear penalty to restore normal System status:
+            <strong class="text-white block mt-0.5">100 Bodyweight Squats or 20 min Extra Cardio</strong>
+          </p>
+          <button onclick="clearPenaltyZone()" class="mt-2.5 w-full py-2 rounded-lg bg-[#ff2a4b] text-white font-orbitron text-[11px] font-bold tracking-wider active:scale-95 transition">
+            ✓ COMPLETE PENALTY & RESTORE SYSTEM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- ================= TAB 1: STATUS ================= -->
+      <section id="tab-status" class="space-y-4">
+        <!-- Main Status Window Card -->
+        <div class="sys-panel corner-frame rounded-2xl p-4 animate-sys-pulse">
+          <div class="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
+            <span class="font-orbitron text-[11px] tracking-[0.2em] sys-accent-text font-bold">[ SYSTEM STATUS ]</span>
+            <span id="status-date" class="font-mono text-[11px] text-slate-400"></span>
+          </div>
+
+          <div class="flex items-end justify-between mb-4">
+            <div>
+              <p class="font-mono text-[10px] text-slate-400 tracking-widest">PLAYER RANK</p>
+              <div id="player-rank" class="font-orbitron text-3xl font-black tracking-wide sys-accent-text leading-none mt-1">
+                E-RANK
+              </div>
+              <p id="player-job" class="font-rajdhani text-sm font-semibold text-slate-200 mt-1 tracking-wide">
+                JOB: Novice Trainee
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono text-[10px] text-slate-400 tracking-widest">LEVEL</p>
+              <div id="player-level" class="font-orbitron text-4xl font-black text-white leading-none mt-1">1</div>
+            </div>
+          </div>
+
+          <!-- XP Progress Bar -->
+          <div class="mb-4">
+            <div class="flex justify-between font-mono text-xs mb-1.5">
+              <span class="text-slate-300">EXP</span>
+              <span class="sys-accent-text font-bold"><span id="player-xp">0</span> / <span id="player-xp-needed">100</span></span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900/90 border border-white/10 overflow-hidden p-0.5">
+              <div id="xp-bar-fill" class="h-full rounded-full sys-accent-bg transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 4 Core Attributes Grid -->
+          <div class="grid grid-cols-4 gap-2">
+            <div class="sys-panel-subtle rounded-xl p-2.5 text-center">
+              <p class="font-mono text-[10px] text-slate-400">STR</p>
+              <p id="stat-STR" class="font-orbitron text-xl font-bold text-white mt-0.5">10</p>
+              <p class="text-[9px] text-slate-400 uppercase tracking-tighter">Strength</p>
+            </div>
+            <div class="sys-panel-subtle rounded-xl p-2.5 text-center">
+              <p class="font-mono text-[10px] text-slate-400">AGI</p>
+              <p id="stat-AGI" class="font-orbitron text-xl font-bold text-white mt-0.5">10</p>
+              <p class="text-[9px] text-slate-400 uppercase tracking-tighter">Agility</p>
+            </div>
+            <div class="sys-panel-subtle rounded-xl p-2.5 text-center">
+              <p class="font-mono text-[10px] text-slate-400">VIT</p>
+              <p id="stat-VIT" class="font-orbitron text-xl font-bold text-white mt-0.5">10</p>
+              <p class="text-[9px] text-slate-400 uppercase tracking-tighter">Vitality</p>
+            </div>
+            <div class="sys-panel-subtle rounded-xl p-2.5 text-center">
+              <p class="font-mono text-[10px] text-slate-400">PER</p>
+              <p id="stat-PER" class="font-orbitron text-xl font-bold text-white mt-0.5">10</p>
+              <p class="text-[9px] text-slate-400 uppercase tracking-tighter">Discipline</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Snapshot Cards: Streak & Weight -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="sys-panel rounded-2xl p-3.5">
+            <p class="font-mono text-[10px] text-slate-400 tracking-widest">STREAK</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="player-streak" class="font-orbitron text-2xl font-black text-amber-300">0</span>
+              <span class="font-mono text-xs text-slate-300">DAYS</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Complete all Daily Quests</p>
+          </div>
+          <div class="sys-panel rounded-2xl p-3.5">
+            <p class="font-mono text-[10px] text-slate-400 tracking-widest">MORNING WEIGHT</p>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span id="latest-weight-display" class="font-orbitron text-2xl font-black text-white">--</span>
+              <span class="font-mono text-xs text-slate-400">kg</span>
+            </div>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="text-[10px] text-slate-400">TARGET:</span>
+              <input id="target-weight-input" type="number" step="0.1" placeholder="72.0" class="w-12 bg-white/5 border border-white/15 rounded px-1 py-0.5 text-[11px] font-mono text-white text-center focus:outline-none focus:border-cyan-400" />
+              <span class="text-[10px] text-slate-400">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Daily Quest Progress Summary -->
+        <div class="sys-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-orbitron text-[11px] tracking-widest sys-accent-text font-bold">DAILY COMPLETION</span>
+            <span id="daily-summary-count" class="font-mono text-xs text-white font-bold">0 / 5</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-white/10">
+            <div id="daily-summary-bar" class="h-full rounded-full sys-accent-bg transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <span class="font-mono text-[11px] text-slate-400">Reset Timer: <strong id="status-countdown" class="text-amber-300">00:00:00</strong></span>
+            <button onclick="switchTab('quests')" class="sys-btn px-3 py-1.5 rounded-lg font-orbitron text-[10px] tracking-wider font-bold">
+              OPEN QUESTS →
+            </button>
+          </div>
+        </div>
+
+        <!-- Rank Progression Info & Preview Controls -->
+        <div class="sys-panel-subtle rounded-2xl p-3.5 space-y-2.5">
+          <p class="font-orbitron text-[10px] tracking-[0.18em] text-slate-400">RANK ROADMAP</p>
+          <div class="flex justify-between font-mono text-[10px] text-slate-300">
+            <span>E: L1</span><span>D: L5</span><span>C: L10</span><span>B: L20</span><span>A: L35</span><span class="text-amber-300 font-bold">S: L50</span>
+          </div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">System Diagnostics</span>
+            <button id="toggle-penalty-btn" onclick="toggleTestPenalty()" class="px-3 py-1.5 rounded-lg border border-[#ff2a4b]/60 bg-[#ff2a4b]/10 text-[#ff2a4b] font-orbitron text-[10px] font-bold tracking-wider active:scale-95 transition">
+              TEST PENALTY ZONE
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: QUESTS ================= -->
+      <section id="tab-quests" class="hidden space-y-4">
+        <!-- Mandatory Daily Quests -->
+        <div class="sys-panel corner-frame rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+            <div>
+              <h2 class="font-orbitron text-xs font-bold tracking-[0.18em] sys-accent-text">DAILY QUESTS</h2>
+              <p class="text-[11px] text-slate-400">Mandatory • Failure triggers Penalty Zone</p>
+            </div>
+            <span id="quests-countdown" class="font-mono text-xs px-2 py-1 rounded bg-white/5 border border-white/10 text-amber-300 font-bold">00:00:00</span>
+          </div>
+
+          <!-- Daily Quests List Container -->
+          <div id="daily-quests-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Optional Bonus Side Quests -->
+        <div class="sys-panel rounded-2xl p-4">
+          <div class="mb-3 pb-2 border-b border-white/10">
+            <h2 class="font-orbitron text-xs font-bold tracking-[0.18em] text-[#00ff9d]">BONUS SIDE QUESTS</h2>
+            <p class="text-[11px] text-slate-400">Optional • Extra XP with no penalty</p>
+          </div>
+          <div id="side-quests-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: DUNGEONS ================= -->
+      <section id="tab-dungeons" class="hidden space-y-4">
+        <div class="sys-panel corner-frame rounded-2xl p-4">
+          <div class="mb-3">
+            <h2 class="font-orbitron text-xs font-bold tracking-[0.18em] sys-accent-text">DUNGEON TRAINING</h2>
+            <p class="text-[11px] text-slate-400">3-Day Full Body Split • Athletic Bodybuilder Frame</p>
+          </div>
+
+          <!-- Dungeon Day Selector Tabs -->
+          <div class="grid grid-cols-4 gap-1.5 mb-4">
+            <button onclick="selectDungeon('A')" id="dtab-A" class="py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider border transition">
+              MON<br/>A
+            </button>
+            <button onclick="selectDungeon('B')" id="dtab-B" class="py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider border transition">
+              WED<br/>B
+            </button>
+            <button onclick="selectDungeon('C')" id="dtab-C" class="py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider border transition">
+              FRI<br/>C
+            </button>
+            <button onclick="selectDungeon('REST')" id="dtab-REST" class="py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider border transition">
+              REST<br/>DAY
+            </button>
+          </div>
+
+          <!-- Active Dungeon Title & Exercises -->
+          <div id="dungeon-content"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: LOGS ================= -->
+      <section id="tab-logs" class="hidden space-y-4">
+        <!-- Weight Logger -->
+        <div class="sys-panel corner-frame rounded-2xl p-4">
+          <h2 class="font-orbitron text-xs font-bold tracking-[0.18em] sys-accent-text mb-1">MORNING WEIGHT LOG</h2>
+          <p class="text-[11px] text-slate-400 mb-3">Logging automatically clears the Morning Weight Daily Quest (+20 XP • +1 PER).</p>
+
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="weight-input" type="number" step="0.1" placeholder="e.g. 74.5" class="w-full bg-slate-900/90 border border-white/20 rounded-xl px-3.5 py-3 font-mono text-base text-white focus:outline-none focus:border-[#00d4ff]" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400">kg</span>
+            </div>
+            <button onclick="logWeight()" class="sys-btn-solid px-5 rounded-xl font-orbitron text-xs tracking-wider">
+              LOG
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG Weight Trend Chart -->
+        <div class="sys-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-orbitron text-[11px] font-bold tracking-[0.18em] sys-accent-text">WEIGHT TREND</h3>
+            <span id="weight-delta-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-300">No entries</span>
+          </div>
+          <div id="weight-chart-container" class="w-full h-40 flex items-center justify-center bg-slate-950/60 rounded-xl border border-white/10 overflow-hidden p-2">
+            <p class="font-mono text-xs text-slate-500">Log at least 2 weights to plot trend</p>
+          </div>
+        </div>
+
+        <!-- Weight History List -->
+        <div class="sys-panel rounded-2xl p-4">
+          <h3 class="font-orbitron text-[11px] font-bold tracking-[0.18em] text-slate-300 mb-3">HISTORY LOG</h3>
+          <div id="weight-history-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- Danger Zone: Reset All Data -->
+        <div class="sys-panel-subtle rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="font-orbitron text-[11px] font-bold text-[#ff2a4b] tracking-wider">SYSTEM RESET</p>
+            <p class="text-[11px] text-slate-400">Erase all XP, logs, and quests</p>
+          </div>
+          <button onclick="openResetModal()" class="px-3.5 py-2 rounded-lg border border-[#ff2a4b]/60 bg-[#ff2a4b]/10 text-[#ff2a4b] font-orbitron text-[10px] font-bold tracking-wider active:scale-95 transition">
+            RESET ALL
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-[#070b14]/95 backdrop-blur-lg border-t border-white/15 px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('status')" id="nav-status" class="nav-btn flex flex-col items-center py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+          <span class="font-orbitron text-[9px] tracking-wider font-bold">STATUS</span>
+        </button>
+
+        <button onclick="switchTab('quests')" id="nav-quests" class="nav-btn flex flex-col items-center py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="font-orbitron text-[9px] tracking-wider font-bold">QUESTS</span>
+        </button>
+
+        <button onclick="switchTab('dungeons')" id="nav-dungeons" class="nav-btn flex flex-col items-center py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+          </svg>
+          <span class="font-orbitron text-[9px] tracking-wider font-bold">DUNGEONS</span>
+        </button>
+
+        <button onclick="switchTab('logs')" id="nav-logs" class="nav-btn flex flex-col items-center py-1.5 rounded-xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+          <span class="font-orbitron text-[9px] tracking-wider font-bold">LOGS</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-sm flex flex-col items-center gap-2"></div>
+
+    <!-- Dramatic Level Up Modal -->
+    <div id="levelup-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="w-full max-w-xs sys-panel corner-frame rounded-2xl p-6 text-center animate-sys-pulse">
+        <p class="font-orbitron text-xs tracking-[0.25em] sys-accent-text font-bold mb-2">[ NOTIFICATION ]</p>
+        <h2 class="font-orbitron text-3xl font-black text-white tracking-wider mb-1">LEVEL UP!</h2>
+        <div class="my-4 py-3 rounded-xl bg-white/5 border border-white/10">
+          <p class="font-mono text-xs text-slate-400">NEW LEVEL</p>
+          <p id="modal-new-level" class="font-orbitron text-5xl font-black sys-accent-text my-1">2</p>
+          <p id="modal-new-rank" class="font-orbitron text-xs font-bold tracking-widest text-amber-300">E-RANK • Novice Trainee</p>
+        </div>
+        <button onclick="closeLevelUpModal()" class="w-full sys-btn-solid py-3 rounded-xl font-orbitron text-xs tracking-[0.2em]">
+          ACKNOWLEDGE
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset Confirmation Modal (No browser confirm/alert) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="w-full max-w-xs bg-[#140a0e] border border-[#ff2a4b] rounded-2xl p-5 text-center shadow-[0_0_24px_rgba(255,42,75,0.4)]">
+        <p class="font-orbitron text-xs tracking-[0.2em] text-[#ff2a4b] font-bold mb-2">[ WARNING ]</p>
+        <p class="text-sm text-slate-200 mb-5">Reset ALL player stats, XP, streaks, quests, workout logs, and weight history?</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeResetModal()" class="py-2.5 rounded-xl border border-white/20 text-slate-200 font-orbitron text-xs font-bold">
+            CANCEL
+          </button>
+          <button onclick="confirmResetAll()" class="py-2.5 rounded-xl bg-[#ff2a4b] text-white font-orbitron text-xs font-bold">
+            RESET
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'solo_leveling_system_v1';
+
+    const DEFAULT_DAILY_QUESTS = [
+      { id: 'steps', title: '7,000 Steps', xp: 35, stat: 'AGI', completed: false, isSteps: true },
+      { id: 'protein', title: 'Hit 140g Protein Target', xp: 40, stat: 'VIT', completed: false },
+      { id: 'calories', title: 'Stay Within 1,900 kcal Cap', xp: 40, stat: 'VIT', completed: false },
+      { id: 'workout', title: 'Complete Scheduled Workout / Active Recovery', xp: 50, stat: 'STR', completed: false },
+      { id: 'weight', title: 'Log Morning Body Weight', xp: 20, stat: 'PER', completed: false },
+    ];
+
+    const DEFAULT_SIDE_QUESTS = [
+      { id: 'liquid', title: 'Zero Liquid Calories', xp: 15, stat: 'VIT', completed: false },
+      { id: 'sleep', title: '8 Hours Sleep', xp: 15, stat: 'VIT', completed: false },
+      { id: 'core', title: '5-Min Core Finisher / Planks', xp: 20, stat: 'AGI', completed: false },
+    ];
+
+    const DUNGEONS = {
+      A: {
+        name: 'DUNGEON A (MON)',
+        focus: 'Strength & Chest/Quad Focus',
+        exercises: [
+          { id: 'a1', name: 'Barbell or Dumbbell Bench Press', target: '3 × 6–8 reps' },
+          { id: 'a2', name: 'Barbell Squat or Leg Press', target: '3 × 8–10 reps' },
+          { id: 'a3', name: 'Lat Pulldown or Weighted Pull-Ups', target: '3 × 8–10 reps' },
+          { id: 'a4', name: 'Seated or Lying Leg Curl', target: '2 × 10–12 reps' },
+          { id: 'a5', name: 'Dumbbell Lateral Raises', target: '3 × 12–15 reps' },
+          { id: 'a6', name: 'Cable Tricep Pushdowns', target: '2 × 10–12 reps' },
+          { id: 'a7', name: 'Cable Crunches (Weighted Abs)', target: '3 × 10–12 reps' },
+        ],
+      },
+      B: {
+        name: 'DUNGEON B (WED)',
+        focus: 'Hinge & Back/Shoulder Focus',
+        exercises: [
+          { id: 'b1', name: 'Romanian Deadlift (RDL)', target: '3 × 8–10 reps' },
+          { id: 'b2', name: 'Overhead Press (Barbell or Dumbbell)', target: '3 × 6–8 reps' },
+          { id: 'b3', name: 'Chest-Supported Row or Cable Row', target: '3 × 8–10 reps' },
+          { id: 'b4', name: 'Incline Dumbbell Press', target: '3 × 8–10 reps' },
+          { id: 'b5', name: 'Walking Lunges or Bulgarian Split Squats', target: '2 × 10 reps/leg' },
+          { id: 'b6', name: 'Dumbbell or Cable Bicep Curls', target: '2 × 10–12 reps' },
+        ],
+      },
+      C: {
+        name: 'DUNGEON C (FRI)',
+        focus: 'Hypertrophy & Balance Focus',
+        exercises: [
+          { id: 'c1', name: 'Cable Flyes or Machine Chest Press', target: '3 × 10–12 reps' },
+          { id: 'c2', name: 'Goblet Squat or Leg Extension', target: '3 × 10–12 reps' },
+          { id: 'c3', name: 'Single-Arm Dumbbell Row', target: '3 × 10 reps/side' },
+          { id: 'c4', name: 'Face Pulls or Reverse Pec Deck', target: '3 × 12–15 reps' },
+          { id: 'c5', name: 'Standing or Seated Calf Raises', target: '3 × 12–15 reps' },
+          { id: 'c6', name: 'Hanging Leg Raises (Lower Abs)', target: '3 × 12–15 reps' },
+        ],
+      },
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getXpNeeded(level) {
+      return Math.floor(100 * Math.pow(level, 1.5));
+    }
+
+    function getRankInfo(level) {
+      if (level >= 50) return { rank: 'S-RANK', job: 'Shadow Monarch' };
+      if (level >= 35) return { rank: 'A-RANK', job: 'Shadow Monarch' };
+      if (level >= 20) return { rank: 'B-RANK', job: 'Iron Vanguard' };
+      if (level >= 10) return { rank: 'C-RANK', job: 'Iron Vanguard' };
+      if (level >= 5) return { rank: 'D-RANK', job: 'Novice Trainee' };
+      return { rank: 'E-RANK', job: 'Novice Trainee' };
+    }
+
+    function createInitialState() {
+      return {
+        level: 1,
+        xp: 0,
+        streak: 0,
+        stats: { STR: 10, AGI: 10, VIT: 10, PER: 10 },
+        lastDate: getTodayKey(),
+        penaltyActive: false,
+        stepsToday: 0,
+        targetWeight: 72.0,
+        dailyQuests: DEFAULT_DAILY_QUESTS.map(q => ({ ...q })),
+        sideQuests: DEFAULT_SIDE_QUESTS.map(q => ({ ...q })),
+        workoutLogs: {}, // { [exerciseId]: { weight: '', reps: '', done: false } }
+        weightHistory: [], // { id, date, weight }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'status';
+    let currentDungeon = getDefaultDungeonForToday();
+
+    function getDefaultDungeonForToday() {
+      const day = new Date().getDay(); // 0 Sun, 1 Mon, 3 Wed, 5 Fri
+      if (day === 1) return 'A';
+      if (day === 3) return 'B';
+      if (day === 5) return 'C';
+      return 'A';
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const data = JSON.parse(raw);
+        const today = getTodayKey();
+        if (data.lastDate && data.lastDate !== today) {
+          const allDone = (data.dailyQuests || []).every(q => q.completed);
+          data.streak = allDone ? (data.streak || 0) + 1 : 0;
+          data.penaltyActive = !allDone;
+          data.lastDate = today;
+          data.stepsToday = 0;
+          data.dailyQuests = DEFAULT_DAILY_QUESTS.map(q => ({ ...q }));
+          data.sideQuests = DEFAULT_SIDE_QUESTS.map(q => ({ ...q }));
+          // Reset daily checkmarks on exercises while keeping last weight/reps
+          if (data.workoutLogs) {
+            Object.keys(data.workoutLogs).forEach(k => {
+              data.workoutLogs[k].done = false;
+            });
+          }
+        }
+        return { ...createInitialState(), ...data };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save failed', e);
+      }
+    }
+
+    function showToast(msg, isPenalty = false) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-anim px-4 py-2 rounded-xl font-orbitron text-xs font-bold tracking-wider shadow-lg border ${
+        isPenalty
+          ? 'bg-[#2a0910] border-[#ff2a4b] text-[#ff2a4b]'
+          : 'bg-[#0b1b30] border-[#00d4ff] text-[#00d4ff]'
+      }`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    function awardXp(xpAmount, statKey) {
+      state.xp += xpAmount;
+      if (statKey && state.stats[statKey] !== undefined) {
+        state.stats[statKey] += 1;
+      }
+
+      let leveledUp = false;
+      while (state.xp >= getXpNeeded(state.level)) {
+        state.xp -= getXpNeeded(state.level);
+        state.level += 1;
+        leveledUp = true;
+      }
+
+      showToast(`+${xpAmount} XP  •  +1 ${statKey}`);
+      if (leveledUp) {
+        const info = getRankInfo(state.level);
+        document.getElementById('modal-new-level').textContent = state.level;
+        document.getElementById('modal-new-rank').textContent = `${info.rank} • ${info.job}`;
+        document.getElementById('levelup-modal').classList.remove('hidden');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function closeLevelUpModal() {
+      document.getElementById('levelup-modal').classList.add('hidden');
+    }
+
+    // Tabs
+    function switchTab(tab) {
+      currentTab = tab;
+      ['status', 'quests', 'dungeons', 'logs'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.add('sys-accent-text', 'bg-white/5');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('sys-accent-text', 'bg-white/5');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      if (tab === 'logs') renderWeightChart();
+    }
+
+    // Penalty Zone
+    function toggleTestPenalty() {
+      state.penaltyActive = !state.penaltyActive;
+      saveState();
+      renderAll();
+      showToast(state.penaltyActive ? 'PENALTY ZONE ACTIVATED' : 'SYSTEM RESTORED', state.penaltyActive);
+    }
+
+    function clearPenaltyZone() {
+      state.penaltyActive = false;
+      saveState();
+      renderAll();
+      showToast('PENALTY CLEARED • SYSTEM RESTORED');
+    }
+
+    // Quests Logic
+    function toggleDailyQuest(id) {
+      const q = state.dailyQuests.find(x => x.id === id);
+      if (!q || q.completed) return;
+      q.completed = true;
+      awardXp(q.xp, q.stat);
+    }
+
+    function toggleSideQuest(id) {
+      const q = state.sideQuests.find(x => x.id === id);
+      if (!q || q.completed) return;
+      q.completed = true;
+      awardXp(q.xp, q.stat);
+    }
+
+    function updateSteps(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      state.stepsToday = num;
+      const stepsQuest = state.dailyQuests.find(q => q.id === 'steps');
+      if (stepsQuest && !stepsQuest.completed && num >= 7000) {
+        stepsQuest.completed = true;
+        awardXp(stepsQuest.xp, stepsQuest.stat);
+      } else {
+        saveState();
+        renderQuests();
+      }
+    }
+
+    // Dungeons Logic
+    function selectDungeon(key) {
+      currentDungeon = key;
+      renderDungeons();
+    }
+
+    function toggleExerciseDone(exId) {
+      if (!state.workoutLogs[exId]) state.workoutLogs[exId] = { weight: '', reps: '', done: false };
+      state.workoutLogs[exId].done = !state.workoutLogs[exId].done;
+      saveState();
+      renderDungeons();
+    }
+
+    function updateExerciseLog(exId, field, value) {
+      if (!state.workoutLogs[exId]) state.workoutLogs[exId] = { weight: '', reps: '', done: false };
+      state.workoutLogs[exId][field] = value;
+      saveState();
+    }
+
+    function completeDungeonWorkout() {
+      const workoutQuest = state.dailyQuests.find(q => q.id === 'workout');
+      if (workoutQuest && !workoutQuest.completed) {
+        workoutQuest.completed = true;
+        awardXp(workoutQuest.xp, workoutQuest.stat);
+      } else {
+        showToast('WORKOUT LOGGED • ALREADY CLEARED TODAY');
+      }
+    }
+
+    // Logs / Weight Logic
+    function logWeight() {
+      const input = document.getElementById('weight-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 0) {
+        showToast('ENTER VALID WEIGHT', true);
+        return;
+      }
+      state.weightHistory.push({
+        id: Date.now(),
+        date: getTodayKey(),
+        weight: val,
+      });
+      input.value = '';
+      const wQuest = state.dailyQuests.find(q => q.id === 'weight');
+      if (wQuest && !wQuest.completed) {
+        wQuest.completed = true;
+        awardXp(wQuest.xp, wQuest.stat);
+      } else {
+        showToast(`WEIGHT LOGGED: ${val.toFixed(1)} kg`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteWeightEntry(id) {
+      state.weightHistory = state.weightHistory.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      closeResetModal();
+      renderAll();
+      showToast('SYSTEM DATA RESET');
+    }
+
+    // Render Functions
+    function renderAll() {
+      document.body.classList.toggle('penalty-mode', state.penaltyActive);
+      document.getElementById('penalty-banner').classList.toggle('hidden', !state.penaltyActive);
+
+      const toggleBtn = document.getElementById('toggle-penalty-btn');
+      if (toggleBtn) {
+        toggleBtn.textContent = state.penaltyActive ? 'CLEAR PENALTY MODE' : 'TEST PENALTY ZONE';
+      }
+
+      renderStatus();
+      renderQuests();
+      renderDungeons();
+      renderLogs();
+      switchTab(currentTab);
+    }
+
+    function renderStatus() {
+      const info = getRankInfo(state.level);
+      const xpNeeded = getXpNeeded(state.level);
+      const pct = Math.min(100, (state.xp / xpNeeded) * 100);
+
+      document.getElementById('status-date').textContent = getTodayKey();
+      document.getElementById('player-rank').textContent = info.rank;
+      document.getElementById('player-job').textContent = `JOB: ${info.job}`;
+      document.getElementById('player-level').textContent = state.level;
+      document.getElementById('player-xp').textContent = state.xp;
+      document.getElementById('player-xp-needed').textContent = xpNeeded;
+      document.getElementById('xp-bar-fill').style.width = `${pct}%`;
+
+      ['STR', 'AGI', 'VIT', 'PER'].forEach(k => {
+        document.getElementById(`stat-${k}`).textContent = state.stats[k];
+      });
+
+      document.getElementById('player-streak').textContent = state.streak;
+
+      const latest = state.weightHistory[state.weightHistory.length - 1];
+      document.getElementById('latest-weight-display').textContent = latest ? latest.weight.toFixed(1) : '--';
+
+      const targetInput = document.getElementById('target-weight-input');
+      if (document.activeElement !== targetInput) {
+        targetInput.value = state.targetWeight || '';
+      }
+
+      const doneCount = state.dailyQuests.filter(q => q.completed).length;
+      const total = state.dailyQuests.length;
+      document.getElementById('daily-summary-count').textContent = `${doneCount} / ${total}`;
+      document.getElementById('daily-summary-bar').style.width = `${(doneCount / total) * 100}%`;
+    }
+
+    function renderQuests() {
+      const dailyEl = document.getElementById('daily-quests-list');
+      dailyEl.innerHTML = state.dailyQuests.map(q => {
+        if (q.isSteps) {
+          const stepPct = Math.min(100, ((state.stepsToday || 0) / 7000) * 100);
+          return `
+            <div class="sys-panel-subtle rounded-xl p-3 ${q.completed ? 'opacity-70 border-[#00ff9d]/40' : ''}">
+              <div class="flex items-center gap-3">
+                <button onclick="toggleDailyQuest('${q.id}')" class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition ${
+                  q.completed ? 'bg-[#00ff9d] border-[#00ff9d] text-[#070b14]' : 'sys-accent-border'
+                }">
+                  ${q.completed ? '<span class="font-black text-sm">✓</span>' : ''}
+                </button>
+                <div class="flex-1">
+                  <p class="font-semibold text-sm ${q.completed ? 'line-through text-slate-400' : 'text-white'}">${q.title}</p>
+                  <p class="font-mono text-[10px] sys-accent-text">+${q.xp} XP • +1 ${q.stat}</p>
+                </div>
+                <input type="number" inputmode="numeric" value="${state.stepsToday || ''}" placeholder="0"
+                  onchange="updateSteps(this.value)"
+                  class="w-20 bg-slate-900 border border-white/20 rounded-lg px-2 py-1 font-mono text-xs text-right text-white focus:outline-none focus:border-[#00d4ff]" />
+              </div>
+              <div class="mt-2.5 flex items-center gap-2">
+                <div class="flex-1 h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div class="h-full rounded-full ${stepPct >= 100 ? 'bg-[#00ff9d]' : 'sys-accent-bg'} transition-all duration-300" style="width: ${stepPct}%"></div>
+                </div>
+                <span class="font-mono text-[10px] text-slate-400">${(state.stepsToday || 0).toLocaleString()} / 7,000</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div onclick="toggleDailyQuest('${q.id}')" class="sys-panel-subtle rounded-xl p-3 flex items-center gap-3 cursor-pointer active:scale-[0.99] ${
+            q.completed ? 'opacity-65 border-[#00ff9d]/40' : ''
+          }">
+            <div class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition ${
+              q.completed ? 'bg-[#00ff9d] border-[#00ff9d] text-[#070b14]' : 'sys-accent-border'
+            }">
+              ${q.completed ? '<span class="font-black text-sm">✓</span>' : ''}
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm ${q.completed ? 'line-through text-slate-400' : 'text-white'}">${q.title}</p>
+              <p class="font-mono text-[10px] sys-accent-text">+${q.xp} XP • +1 ${q.stat}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sideEl = document.getElementById('side-quests-list');
+      sideEl.innerHTML = state.sideQuests.map(q => `
+        <div onclick="toggleSideQuest('${q.id}')" class="sys-panel-subtle rounded-xl p-3 flex items-center gap-3 cursor-pointer active:scale-[0.99] ${
+          q.completed ? 'opacity-65 border-[#00ff9d]/40' : ''
+        }">
+          <div class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition ${
+            q.completed ? 'bg-[#00ff9d] border-[#00ff9d] text-[#070b14]' : 'border-[#00ff9d]/60'
+          }">
+            ${q.completed ? '<span class="font-black text-sm">✓</span>' : ''}
+          </div>
+          <div class="flex-1">
+            <p class="font-semibold text-sm ${q.completed ? 'line-through text-slate-400' : 'text-white'}">${q.title}</p>
+            <p class="font-mono text-[10px] text-[#00ff9d]">+${q.xp} XP • +1 ${q.stat}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDungeons() {
+      ['A', 'B', 'C', 'REST'].forEach(key => {
+        const btn = document.getElementById(`dtab-${key}`);
+        if (key === currentDungeon) {
+          btn.className = 'py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider sys-btn-solid transition';
+        } else {
+          btn.className = 'py-2 rounded-lg font-orbitron text-[10px] font-bold tracking-wider border border-white/15 bg-white/5 text-slate-400 transition';
+        }
+      });
+
+      const content = document.getElementById('dungeon-content');
+      if (currentDungeon === 'REST') {
+        content.innerHTML = `
+          <div class="sys-panel-subtle rounded-xl p-5 text-center space-y-3">
+            <div class="inline-flex w-12 h-12 rounded-full items-center justify-center bg-[#00d4ff]/15 border border-[#00d4ff]/40 text-[#00d4ff]">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+              </svg>
+            </div>
+            <h3 class="font-orbitron text-sm font-bold text-white tracking-wider">ACTIVE RECOVERY DAY</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Muscles grow during recovery. Hit your <strong class="text-white">7,000 steps</strong>, reach <strong class="text-white">140g protein</strong>, and stay under <strong class="text-white">1,900 kcal</strong>.
+            </p>
+            <button onclick="completeDungeonWorkout()" class="w-full sys-btn py-2.5 rounded-xl font-orbitron text-xs font-bold tracking-wider">
+              MARK RECOVERY COMPLETE (+50 XP • +1 STR)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const d = DUNGEONS[currentDungeon];
+      content.innerHTML = `
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <h3 class="font-orbitron text-sm font-bold text-white">${d.name}</h3>
+            <p class="text-xs sys-accent-text">${d.focus}</p>
+          </div>
+        </div>
+        <div class="space-y-2.5 mb-4">
+          ${d.exercises.map(ex => {
+            const log = state.workoutLogs[ex.id] || { weight: '', reps: '', done: false };
+            return `
+              <div class="sys-panel-subtle rounded-xl p-3 ${log.done ? 'border-[#00ff9d]/40 opacity-80' : ''}">
+                <div class="flex items-start gap-2.5">
+                  <button onclick="toggleExerciseDone('${ex.id}')" class="mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${
+                    log.done ? 'bg-[#00ff9d] border-[#00ff9d] text-[#070b14]' : 'sys-accent-border'
+                  }">
+                    ${log.done ? '<span class="font-black text-xs">✓</span>' : ''}
+                  </button>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold leading-tight ${log.done ? 'line-through text-slate-400' : 'text-white'}">${ex.name}</p>
+                    <p class="font-mono text-[10px] text-slate-400 mt-0.5">${ex.target}</p>
+                    <div class="flex gap-2 mt-2">
+                      <input type="text" value="${log.weight || ''}" placeholder="kg / lbs"
+                        onchange="updateExerciseLog('${ex.id}', 'weight', this.value)"
+                        class="w-24 bg-slate-900 border border-white/15 rounded-lg px-2 py-1 font-mono text-[11px] text-white focus:outline-none focus:border-[#00d4ff]" />
+                      <input type="text" value="${log.reps || ''}" placeholder="reps"
+                        onchange="updateExerciseLog('${ex.id}', 'reps', this.value)"
+                        class="w-20 bg-slate-900 border border-white/15 rounded-lg px-2 py-1 font-mono text-[11px] text-white focus:outline-none focus:border-[#00d4ff]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button onclick="completeDungeonWorkout()" class="w-full sys-btn-solid py-3 rounded-xl font-orbitron text-xs tracking-wider">
+          COMPLETE DUNGEON (+50 XP • +1 STR)
+        </button>
+      `;
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('weight-history-list');
+      if (state.weightHistory.length === 0) {
+        list.innerHTML = `<p class="font-mono text-xs text-slate-500 text-center py-4">No weights logged yet.</p>`;
+      } else {
+        list.innerHTML = [...state.weightHistory].reverse().map(item => `
+          <div class="sys-panel-subtle rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-orbitron text-sm font-bold text-white">${item.weight.toFixed(1)} <span class="text-xs font-mono text-slate-400">kg</span></p>
+              <p class="font-mono text-[10px] text-slate-400">${item.date}</p>
+            </div>
+            <button onclick="deleteWeightEntry(${item.id})" class="p-2 text-slate-400 hover:text-[#ff2a4b] transition" aria-label="Delete">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+      renderWeightChart();
+    }
+
+    function renderWeightChart() {
+      const container = document.getElementById('weight-chart-container');
+      const badge = document.getElementById('weight-delta-badge');
+      const data = state.weightHistory;
+
+      if (data.length === 0) {
+        badge.textContent = 'No entries';
+        container.innerHTML = `<p class="font-mono text-xs text-slate-500">Log at least 2 weights to plot trend</p>`;
+        return;
+      }
+
+      if (data.length === 1) {
+        badge.textContent = `${data[0].weight.toFixed(1)} kg`;
+        container.innerHTML = `<p class="font-mono text-xs text-slate-400">Log 1 more entry to display trend line</p>`;
+        return;
+      }
+
+      const first = data[0].weight;
+      const last = data[data.length - 1].weight;
+      const diff = last - first;
+      badge.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg total`;
+      badge.className = `font-mono text-[10px] px-2 py-0.5 rounded ${
+        diff <= 0 ? 'bg-[#00ff9d]/15 text-[#00ff9d]' : 'bg-amber-400/15 text-amber-300'
+      }`;
+
+      const w = 320;
+      const h = 130;
+      const pad = 20;
+      const weights = data.map(d => d.weight);
+      const minW = Math.min(...weights) - 0.5;
+      const maxW = Math.max(...weights) + 0.5;
+      const range = maxW - minW || 1;
+      const accent = state.penaltyActive ? '#ff2a4b' : '#00d4ff';
+
+      const points = data.map((d, i) => {
+        const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((d.weight - minW) / range) * (h - pad * 2);
+        return { x, y, val: d.weight };
+      });
+
+      const polyline = points.map(p => `${p.x},${p.y}`).join(' ');
+      const area = `${pad},${h - pad} ${polyline} ${w - pad},${h - pad}`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polygon points="${area}" fill="url(#chartGrad)" />
+          <polyline fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyline}" />
+          ${points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#070b14" stroke="${accent}" stroke-width="2" />`).join('')}
+        </svg>
+      `;
+    }
+
+    // Midnight Countdown Timer
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      const diff = midnight.getTime() - now.getTime();
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      const formatted = `${h}:${m}:${s}`;
+
+      document.getElementById('header-countdown').textContent = formatted;
+      document.getElementById('status-countdown').textContent = formatted;
+      document.getElementById('quests-countdown').textContent = formatted;
+    }
+
+    document.getElementById('target-weight-input').addEventListener('change', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val) && val > 0) {
+        state.targetWeight = val;
+        saveState();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      renderAll();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    });
+  </script>
+</body>
+</html>
